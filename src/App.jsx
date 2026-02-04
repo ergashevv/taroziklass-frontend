@@ -40,6 +40,7 @@ function App() {
   const [locations, setLocations] = useState([]);
   const [loading, setLoading] = useState(true);
   const [showForm, setShowForm] = useState(false);
+  const [showSidebar, setShowSidebar] = useState(false);
   const [form, setForm] = useState({ login: '', password: '', displayName: '' });
   const [error, setError] = useState('');
 
@@ -117,15 +118,24 @@ function App() {
   return (
     <div className="app">
       <header className="header">
+        <button
+          className="sidebar-toggle"
+          onClick={() => setShowSidebar(!showSidebar)}
+          aria-label="Menyu"
+        >
+          <span className="hamburger" />
+          <span className="hamburger" />
+          <span className="hamburger" />
+        </button>
         <h1>Hodimlar joylashuvi</h1>
-        <button onClick={() => setShowForm(!showForm)} className="btn btn-primary">
+        <button onClick={() => { setShowForm(!showForm); setShowSidebar(false); }} className="btn btn-primary">
           + Hodim qo‘shish
         </button>
       </header>
 
       {showForm && (
-        <div className="form-overlay">
-          <form onSubmit={createUser} className="form">
+        <div className="form-overlay" onClick={() => setShowForm(false)}>
+          <form onSubmit={createUser} className="form" onClick={(e) => e.stopPropagation()}>
             <h2>Yangi hodim</h2>
             <input
               placeholder="Login"
@@ -157,7 +167,13 @@ function App() {
       )}
 
       <div className="content">
-        <aside className="sidebar">
+        {showSidebar && (
+          <div className="sidebar-backdrop" onClick={() => setShowSidebar(false)} aria-hidden />
+        )}
+        <aside className={`sidebar ${showSidebar ? 'sidebar-open' : ''}`}>
+          <button className="sidebar-close" onClick={() => setShowSidebar(false)} aria-label="Yopish">
+            ×
+          </button>
           <h3>Hodimlar ({users.length})</h3>
           {loading ? (
             <p>Yuklanmoqda...</p>
@@ -182,7 +198,7 @@ function App() {
             ))}
           </ul>
         </aside>
-        <main className="map-wrap">
+        <main className="map-wrap" onClick={() => setShowSidebar(false)}>
           <MapContainer
             center={[41.311, 69.240]}
             zoom={12}
