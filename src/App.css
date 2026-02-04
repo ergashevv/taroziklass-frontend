@@ -136,6 +136,15 @@
   min-width: 0;
 }
 
+.leaflet-tooltip.map-label {
+  background: #1a1a2e;
+  color: #eee;
+  border: 1px solid #0f3460;
+  font-size: 13px;
+  font-weight: 600;
+  padding: 4px 8px;
+}
+
 .form-overlay {
   position: fixed;
   inset: 0;

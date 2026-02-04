@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { MapContainer, TileLayer, Marker, Popup, useMap } from 'react-leaflet';
+import { MapContainer, TileLayer, Marker, Tooltip, useMap } from 'react-leaflet';
 import L from 'leaflet';
 import { io } from 'socket.io-client';
 import './App.css';
@@ -26,11 +26,9 @@ function LocationMap({ locations }) {
 
   return locations.map((loc) => (
     <Marker key={loc.id} position={[loc.lat, loc.lng]} icon={userIcon}>
-      <Popup>
-        <strong>{loc.displayName || loc.login}</strong>
-        <br />
-        {new Date(loc.createdAt).toLocaleString('uz')}
-      </Popup>
+      <Tooltip permanent direction="top" offset={[0, -20]} className="map-label">
+        {loc.displayName || loc.login}
+      </Tooltip>
     </Marker>
   ));
 }
@@ -201,13 +199,13 @@ function App() {
         <main className="map-wrap" onClick={() => setShowSidebar(false)}>
           <MapContainer
             center={[41.311, 69.240]}
-            zoom={12}
+            zoom={15}
             style={{ height: '100%', width: '100%' }}
             scrollWheelZoom
           >
             <TileLayer
-              attribution='&copy; <a href="https://www.esri.com/">Esri</a>'
-              url="https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}"
+              attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
+              url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
             />
             <LocationMap locations={locations} />
           </MapContainer>
