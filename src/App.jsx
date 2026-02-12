@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useMemo } from 'react';
 import { MapContainer, TileLayer, Marker, Tooltip, useMap } from 'react-leaflet';
 import L from 'leaflet';
 import { io } from 'socket.io-client';
@@ -41,6 +41,29 @@ function App() {
   const [showSidebar, setShowSidebar] = useState(false);
   const [form, setForm] = useState({ login: '', password: '', displayName: '' });
   const [error, setError] = useState('');
+
+  const formatLastSeen = (timestamp) => {
+    if (!timestamp) return 'Noma`lum';
+    const dt = new Date(timestamp);
+    return dt.toLocaleString('uz-UZ', {
+      weekday: 'long',
+      year: 'numeric',
+      month: '2-digit',
+      day: '2-digit',
+      hour: '2-digit',
+      minute: '2-digit',
+      second: '2-digit',
+      hour12: false,
+    });
+  };
+
+  const lastLocationByUser = useMemo(() => {
+    const map = new Map();
+    for (const loc of locations) {
+      map.set(loc.id, loc);
+    }
+    return map;
+  }, [locations]);
 
   const fetchUsers = async () => {
     try {
@@ -179,7 +202,13 @@ function App() {
             <ul>
               {users.map((u) => (
                 <li key={u.id}>
-                  <span>{u.display_name || u.login}</span>
+                  <span>
+                    {u.display_name || u.login}
+                    <br />
+                    <small>
+                      Oxirgi yuborish: {formatLastSeen(lastLocationByUser.get(u.id)?.createdAt)}
+                    </small>
+                  </span>
                   <button className="btn-sm" onClick={() => deleteUser(u.id)} title="O'chirish">
                     ×
                   </button>
@@ -192,6 +221,8 @@ function App() {
             {locations.map((l) => (
               <li key={l.id}>
                 <strong>{l.displayName || l.login}</strong> — {l.lat?.toFixed(5)}, {l.lng?.toFixed(5)}
+                <br />
+                <small>{formatLastSeen(l.createdAt)}</small>
               </li>
             ))}
           </ul>
